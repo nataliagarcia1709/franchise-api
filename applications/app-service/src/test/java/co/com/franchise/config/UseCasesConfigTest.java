@@ -1,28 +1,28 @@
 package co.com.franchise.config;
 
+import co.com.franchise.model.branch.gateways.BranchRepository;
+import co.com.franchise.model.franchise.gateways.FranchiseRepository;
+import co.com.franchise.model.product.gateways.ProductRepository;
+import co.com.franchise.usecase.branch.BranchUseCase;
+import co.com.franchise.usecase.franchise.FranchiseUseCase;
+import co.com.franchise.usecase.product.ProductUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class UseCasesConfigTest {
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mock;
+
+class UseCasesConfigTest {
 
     @Test
-    void testUseCaseBeansExist() {
+    void shouldRegisterAllUseCasesAsBeans() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(TestConfig.class)) {
-            String[] beanNames = context.getBeanDefinitionNames();
-
-            boolean useCaseBeanFound = false;
-            for (String beanName : beanNames) {
-                if (beanName.endsWith("UseCase")) {
-                    useCaseBeanFound = true;
-                    break;
-                }
-            }
-
-            assertTrue(useCaseBeanFound, "No beans ending with 'Use Case' were found");
+            assertNotNull(context.getBean(FranchiseUseCase.class));
+            assertNotNull(context.getBean(BranchUseCase.class));
+            assertNotNull(context.getBean(ProductUseCase.class));
         }
     }
 
@@ -31,14 +31,18 @@ public class UseCasesConfigTest {
     static class TestConfig {
 
         @Bean
-        public MyUseCase myUseCase() {
-            return new MyUseCase();
+        FranchiseRepository franchiseRepository() {
+            return mock(FranchiseRepository.class);
         }
-    }
 
-    static class MyUseCase {
-        public String execute() {
-            return "MyUseCase Test";
+        @Bean
+        BranchRepository branchRepository() {
+            return mock(BranchRepository.class);
+        }
+
+        @Bean
+        ProductRepository productRepository() {
+            return mock(ProductRepository.class);
         }
     }
 }
