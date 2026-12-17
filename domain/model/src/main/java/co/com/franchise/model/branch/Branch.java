@@ -1,0 +1,14 @@
+package co.com.franchise.model.branch;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
+@Builder(toBuilder = true)
+public class Branch {
+    private final String id;
+    private final String name;
+    private final String franchiseId;
+}
