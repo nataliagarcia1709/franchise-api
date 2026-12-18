@@ -10,6 +10,7 @@ spring:
   data:
     mongodb:
       uri: "${MONGODB_URI:mongodb://localhost:27017/franchise}"
+      auto-index-creation: true
 management:
   endpoints:
     web:
