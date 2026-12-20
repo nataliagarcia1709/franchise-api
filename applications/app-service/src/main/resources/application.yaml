@@ -11,6 +11,30 @@ spring:
     mongodb:
       uri: "${MONGODB_URI:mongodb://localhost:27017/franchise}"
       auto-index-creation: true
+resilience4j:
+  circuitbreaker:
+    instances:
+      mongo:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  retry:
+    instances:
+      mongo:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+  timelimiter:
+    instances:
+      mongo:
+        timeout-duration: 2s
 management:
   endpoints:
     web:

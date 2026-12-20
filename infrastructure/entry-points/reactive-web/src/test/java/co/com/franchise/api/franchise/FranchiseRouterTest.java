@@ -3,6 +3,8 @@ package co.com.franchise.api.franchise;
 import co.com.franchise.api.error.ErrorHandlingFilter;
 import co.com.franchise.model.exception.BusinessErrorMessage;
 import co.com.franchise.model.exception.BusinessException;
+import co.com.franchise.model.exception.TechnicalErrorMessage;
+import co.com.franchise.model.exception.TechnicalException;
 import co.com.franchise.model.franchise.Franchise;
 import co.com.franchise.model.product.BranchTopProduct;
 import co.com.franchise.model.product.Product;
@@ -107,6 +109,19 @@ class FranchiseRouterTest {
                 .jsonPath("$[0].branchName").isEqualTo("North")
                 .jsonPath("$[0].productName").isEqualTo("Latte")
                 .jsonPath("$[0].stock").isEqualTo(40);
+    }
+
+    @Test
+    void shouldReturnServiceUnavailableWhenDatabaseIsUnavailable() {
+        when(franchiseUseCase.getTopStockProductByBranch("f1"))
+                .thenReturn(Flux.error(new TechnicalException(TechnicalErrorMessage.DATABASE_UNAVAILABLE,
+                        new IllegalStateException("circuit open"))));
+
+        webTestClient.get().uri("/api/franchises/f1/top-stock-products")
+                .exchange()
+                .expectStatus().isEqualTo(503)
+                .expectBody()
+                .jsonPath("$.code").isEqualTo("SYS-002");
     }
 
     @Test

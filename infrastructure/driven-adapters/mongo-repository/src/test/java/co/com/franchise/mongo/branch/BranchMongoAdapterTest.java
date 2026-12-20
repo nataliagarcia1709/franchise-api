@@ -1,9 +1,13 @@
 package co.com.franchise.mongo.branch;
 
 import co.com.franchise.model.branch.Branch;
+import co.com.franchise.mongo.resilience.MongoResilience;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.retry.RetryRegistry;
+import io.github.resilience4j.timelimiter.TimeLimiterRegistry;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
@@ -18,8 +22,14 @@ class BranchMongoAdapterTest {
 
     @Mock
     private BranchDocumentRepository repository;
-    @InjectMocks
     private BranchMongoAdapter adapter;
+
+    @BeforeEach
+    void setUp() {
+        MongoResilience resilience = new MongoResilience(CircuitBreakerRegistry.ofDefaults(),
+                RetryRegistry.ofDefaults(), TimeLimiterRegistry.ofDefaults());
+        adapter = new BranchMongoAdapter(repository, resilience);
+    }
 
     @Test
     void shouldSaveBranchKeepingItsFranchise() {

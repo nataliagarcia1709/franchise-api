@@ -3,6 +3,7 @@ package co.com.franchise.api.error;
 import co.com.franchise.api.dto.ErrorResponse;
 import co.com.franchise.model.exception.BusinessErrorMessage;
 import co.com.franchise.model.exception.BusinessException;
+import co.com.franchise.model.exception.TechnicalException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +23,7 @@ public class ErrorHandlingFilter implements HandlerFilterFunction<ServerResponse
     public Mono<ServerResponse> filter(ServerRequest request, HandlerFunction<ServerResponse> next) {
         return next.handle(request)
                 .onErrorResume(BusinessException.class, this::handleBusinessError)
+                .onErrorResume(TechnicalException.class, this::handleTechnicalError)
                 .onErrorResume(ServerWebInputException.class, error -> buildResponse(
                         HttpStatus.BAD_REQUEST, new ErrorResponse("REQ-001", "Malformed request body")))
                 .onErrorResume(error -> handleUnexpectedError(request, error));
@@ -31,6 +33,12 @@ public class ErrorHandlingFilter implements HandlerFilterFunction<ServerResponse
         BusinessErrorMessage errorMessage = error.getErrorMessage();
         return buildResponse(statusFor(errorMessage),
                 new ErrorResponse(errorMessage.getCode(), errorMessage.getMessage()));
+    }
+
+    private Mono<ServerResponse> handleTechnicalError(TechnicalException error) {
+        log.warn("Technical error: {}", error.getMessage(), error.getCause());
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE,
+                new ErrorResponse(error.getErrorMessage().getCode(), error.getErrorMessage().getMessage()));
     }
 
     private Mono<ServerResponse> handleUnexpectedError(ServerRequest request, Throwable error) {
