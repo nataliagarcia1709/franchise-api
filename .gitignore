@@ -334,3 +334,10 @@ gradle-app.setting
 # -----
 *.hprof
 
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
