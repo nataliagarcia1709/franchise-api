@@ -53,7 +53,7 @@ subprojects {
     pitest {
         targetClasses = ['co.com.franchise.*']
         excludedClasses = []
-        excludedTestClasses = []
+        excludedTestClasses = ['*IntegrationTest']
         pitestVersion = '1.17.1'
         verbose = false
         outputFormats = ['XML', 'HTML']
